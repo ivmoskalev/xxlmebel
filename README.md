@@ -16,6 +16,8 @@ API будет доступен по адресу: http://localhost:8000
 
 Документация Swagger UI: http://localhost:8000/docs
 
+MailHog Web UI (для просмотра email): http://localhost:8025
+
 ## API Endpoints
 
 ### Мебель
@@ -121,3 +123,33 @@ pyright app/
 2025-12-30 10:15:30 - app.routers.orders - INFO - Order 1 created successfully for user@example.com (total: 330.00)
 2025-12-30 10:15:30 - app.middleware - INFO - Request completed: POST /orders/ - Status: 201 - Duration: 0.042s
 ```
+
+## Email-уведомления
+
+Проект автоматически отправляет email-подтверждения при создании заказа.
+
+**MailHog для тестирования:**
+- MailHog - локальный SMTP-сервер для перехвата и просмотра email
+- Web UI: http://localhost:8025
+- SMTP порт: 1025
+
+**Что отправляется:**
+- Подтверждение заказа с номером
+- Список всех заказанных товаров с ценами
+- Общая сумма заказа
+- Красиво оформленное HTML-письмо
+
+**Настройка:**
+```bash
+# В .env или переменных окружения
+SMTP_HOST=mailhog          # Хост SMTP-сервера
+SMTP_PORT=1025             # Порт SMTP-сервера
+SMTP_FROM_EMAIL=noreply@furniture-store.local
+```
+
+**Просмотр отправленных писем:**
+1. Откройте http://localhost:8025 в браузере
+2. Создайте заказ через API
+3. Письмо появится в MailHog Web UI
+
+**Примечание:** Ошибки отправки email не блокируют создание заказа - они только логируются.
