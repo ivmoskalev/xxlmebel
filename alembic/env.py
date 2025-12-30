@@ -1,15 +1,14 @@
 from logging.config import fileConfig
 
-from alembic import context
-from sqlalchemy import pool
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, pool
 
+from alembic import context
 from app.config import settings
 from app.database import Base
 from app.models import Furniture, Order, OrderItem  # noqa: F401
 
 config = context.config
-config.set_main_option("sqlalchemy.url", settings.database_url)
+config.set_main_option("sqlalchemy.url", str(settings.DATABASE_URL))
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
@@ -32,7 +31,7 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     connectable = create_engine(
-        settings.database_url,
+        str(settings.DATABASE_URL),
         poolclass=pool.NullPool,
     )
 

@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, ConfigDict, EmailStr
 
 
 class FurnitureOut(BaseModel):
@@ -10,8 +10,7 @@ class FurnitureOut(BaseModel):
     price: Decimal
     category: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OrderCreate(BaseModel):
@@ -22,8 +21,7 @@ class OrderCreate(BaseModel):
 class OrderItemOut(BaseModel):
     furniture: FurnitureOut
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 class OrderOut(BaseModel):
@@ -33,5 +31,4 @@ class OrderOut(BaseModel):
     created_at: datetime
     items: list[OrderItemOut]
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
