@@ -5,7 +5,8 @@ from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import settings
 
-engine = create_engine(str(settings.DATABASE_URL))
+# DATABASE_URL is always set by the validator, but type system sees it as str | None
+engine = create_engine(settings.DATABASE_URL or "")
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 

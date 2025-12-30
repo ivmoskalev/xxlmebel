@@ -1,6 +1,6 @@
 from typing import Any
 
-from pydantic import PostgresDsn, ValidationInfo, field_validator
+from pydantic import ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     POSTGRES_PORT: int = 5432
     POSTGRES_DB: str = "furniture_db"
 
-    DATABASE_URL: PostgresDsn | None = None
+    DATABASE_URL: str | None = None
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
@@ -21,14 +21,13 @@ class Settings(BaseSettings):
         if isinstance(v, str) and v:
             return v
 
-        return PostgresDsn.build(
-            scheme="postgresql",
-            username=info.data.get("POSTGRES_USER"),
-            password=info.data.get("POSTGRES_PASSWORD"),
-            host=info.data.get("POSTGRES_SERVER"),
-            port=info.data.get("POSTGRES_PORT"),
-            path=f"/{info.data.get('POSTGRES_DB') or ''}",
-        )
+        user = info.data.get("POSTGRES_USER")
+        password = info.data.get("POSTGRES_PASSWORD")
+        server = info.data.get("POSTGRES_SERVER")
+        port = info.data.get("POSTGRES_PORT")
+        db = info.data.get("POSTGRES_DB")
+
+        return f"postgresql://{user}:{password}@{server}:{port}/{db}"
 
     # SMTP settings for email notifications
     SMTP_HOST: str = "localhost"

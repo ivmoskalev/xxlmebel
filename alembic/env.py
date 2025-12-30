@@ -8,7 +8,7 @@ from app.database import Base
 from app.models import Furniture, Order, OrderItem  # noqa: F401
 
 config = context.config
-config.set_main_option("sqlalchemy.url", str(settings.DATABASE_URL))
+config.set_main_option("sqlalchemy.url", settings.DATABASE_URL or "")
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
@@ -31,7 +31,7 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     connectable = create_engine(
-        str(settings.DATABASE_URL),
+        settings.DATABASE_URL or "",
         poolclass=pool.NullPool,
     )
 
