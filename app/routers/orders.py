@@ -1,8 +1,11 @@
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
 from app.database import get_db
+from app.email import send_order_confirmation_email
 from app.logging_config import get_logger
 from app.models import Furniture, Order, OrderItem
 from app.schemas import OrderCreate, OrderOut
@@ -34,7 +37,7 @@ def create_order(
         raise HTTPException(status_code=400, detail="Some furniture items not found")
 
     # Calculate total in Python (as per requirements)
-    total = sum(item.price for item in furniture_items)
+    total = sum((item.price for item in furniture_items), start=Decimal("0"))
 
     order = Order(email=order_data.email, total=total)
     db.add(order)
@@ -57,6 +60,16 @@ def create_order(
         raise HTTPException(status_code=500, detail="Failed to retrieve created order")
 
     logger.info(f"Order {result.id} created successfully for {order_data.email} (total: {total})")
+
+    # Send order confirmation email
+    items_for_email = [(item.furniture.name, item.furniture.price) for item in result.items]
+    send_order_confirmation_email(
+        customer_email=order_data.email,
+        order_id=result.id,
+        items=items_for_email,
+        total=total,
+    )
+
     return result
 
 

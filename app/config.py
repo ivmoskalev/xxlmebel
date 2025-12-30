@@ -30,9 +30,10 @@ class Settings(BaseSettings):
             path=f"/{info.data.get('POSTGRES_DB') or ''}",
         )
 
-    # Optional: for email notifications
-    smtp_host: str = "localhost"
-    smtp_port: int = 1025
+    # SMTP settings for email notifications
+    SMTP_HOST: str = "localhost"
+    SMTP_PORT: int = 1025
+    SMTP_FROM_EMAIL: str = "noreply@furniture-store.local"
 
 
 settings = Settings()
